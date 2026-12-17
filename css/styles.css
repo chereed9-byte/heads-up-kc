@@ -114,3 +114,7 @@ nav button:focus-visible{outline-color:var(--brandacc);outline-offset:-3px}
 .pinicon svg{display:block;width:40px;height:40px;overflow:visible}
 .leaflet-container{font:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.lmap .leaflet-tile-pane{filter:saturate(.55) contrast(.95)}
+.lmap.ldark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.4) brightness(.85) contrast(.9)}
+.lcl{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--surface);border:3px solid var(--surface);font:700 15px Barlow,sans-serif;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.lmap .leaflet-bar a{width:40px;height:40px;line-height:40px;font-size:22px}

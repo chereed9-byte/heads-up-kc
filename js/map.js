@@ -6,9 +6,11 @@
 
 var LEAF_CSS="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
 var LEAF_JS="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
-var TILE_LIGHT="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png";
-var TILE_DARK="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png";
-var PROBE_TILE="https://a.basemaps.cartocdn.com/rastertiles/voyager/10/242/391.png";
+var CLUS_CSS="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css";
+var CLUS_JS="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js";
+/* OpenStreetMap's own tiles: free for light use with attribution. Dark mode darkens them with CSS. */
+var TILE_URL="https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+var PROBE_TILE="https://tile.openstreetmap.org/10/242/391.png";
 var RVIEW={"Metro":[[39.05,-94.6],10],"Downtown":[[39.092,-94.585],14],"Plaza & Midtown":[[39.0315,-94.58],13],"Stadiums":[[39.055,-94.4825],14],"KCK":[[39.08,-94.725],11]};
 
 var MAPMODE=null,PROBING=false,LM=null,LTILE=null,LTILEMODE=null,LGROUP=null;
@@ -85,7 +87,7 @@ function paintShared(vis,cur,inView){
   '<div class="krow">'+KEYCAT.map(function(t){return '<span>'+glyphSvg(t)+esc(CATNAME[t])+'</span>'}).join("")+'</div>'+
   '<div class="krow"><b>Road alert colors</b>'+dot("police","Public safety")+dot("bad","Crash")+dot("warn","Hazard")+'</div>'+
   (real?'':'<div class="krow"><b>Highway traffic</b>'+ln("bad","Backed up")+ln("warn","Slow")+ln("good","Clear")+'</div>'+
-  '<div class="krow"><span><i class="sw-cl">3</i>A group of nearby places. Tap it to zoom in.</span></div>')+
+  '')+'<div class="krow"><span><i class="sw-cl">3</i>A group of nearby places. Tap it to zoom in.</span></div>'+
   '<p class="m" style="margin-top:4px">'+(real?'Drag to move around. Use + and − to zoom.':'Drag to move around. Use + and −, pinch, or scroll to zoom.')+'</p>';
  document.getElementById("mapnote").textContent=real?'Pin spots are approximate sample positions. Use Open in Maps for exact directions.':'This is a simple drawing of the metro, not a street map. Pin spots are approximate sample positions. Use Open in Maps for real directions.';
  document.getElementById("cnt").textContent=inView+(inView===1?" place":" places")+(real?"":" on screen")+(vis.length>inView?" ("+vis.length+" total)":"");
@@ -114,7 +116,11 @@ function probeMap(){
  try{
   var css=document.createElement("link");css.rel="stylesheet";css.href=LEAF_CSS;document.head.appendChild(css);
   var sc=document.createElement("script");sc.src=LEAF_JS;
-  sc.onload=function(){var im=new Image();im.onload=function(){fin(!!window.L)};im.onerror=function(){fin(false)};im.src=PROBE_TILE};
+  sc.onload=function(){
+   // grouping of nearby pins (optional: the map still works if this doesn't load)
+   var cc=document.createElement("link");cc.rel="stylesheet";cc.href=CLUS_CSS;document.head.appendChild(cc);
+   var cs=document.createElement("script");cs.src=CLUS_JS;cs.onload=function(){if(S.tab==="map"&&MAPMODE==="real")mapPaint()};document.head.appendChild(cs);
+   var im=new Image();im.onload=function(){fin(!!window.L)};im.onerror=function(){fin(false)};im.src=PROBE_TILE};
   sc.onerror=function(){fin(false)};
   document.head.appendChild(sc);
  }catch(e){fin(false)}
@@ -125,13 +131,17 @@ function createReal(){
  cv.className="lmap";cv.setAttribute("role","application");cv.setAttribute("aria-label","Street map of Kansas City");
  LM=L.map(cv,{scrollWheelZoom:false});
  LM.setView(v[0],v[1]);
- LGROUP=L.layerGroup().addTo(LM);
+ LGROUP=null;
  setTimeout(function(){if(LM)LM.invalidateSize()},60);
 }
 function updateReal(vis,cur){
  if(!LM)return;
- var dark=document.documentElement.getAttribute("data-mode")==="dark",tm=dark?"dark":"light";
- if(LTILEMODE!==tm){if(LTILE)LM.removeLayer(LTILE);LTILE=L.tileLayer(dark?TILE_DARK:TILE_LIGHT,{maxZoom:19,subdomains:"abcd",attribution:"&copy; OpenStreetMap contributors &copy; CARTO"}).addTo(LM);LTILEMODE=tm}
+ var dark=document.documentElement.getAttribute("data-mode")==="dark",cv;
+ if(!LTILE){LTILE=L.tileLayer(TILE_URL,{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(LM)}
+ cv=document.getElementById("mapcv");if(cv)cv.classList.toggle("ldark",dark);
+ if(!LGROUP||(L.markerClusterGroup&&!LGROUP.__cl)){if(LGROUP)LM.removeLayer(LGROUP);
+  LGROUP=L.markerClusterGroup?L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:40,spiderfyOnMaxZoom:true,iconCreateFunction:function(c){return L.divIcon({className:"pinicon",html:'<span class="lcl">'+c.getChildCount()+'</span>',iconSize:[36,36],iconAnchor:[18,18]})}}):L.layerGroup();
+  LGROUP.__cl=!!L.markerClusterGroup;LGROUP.addTo(LM)}
  LGROUP.clearLayers();
  vis.forEach(function(p){
   var sel=p===cur,svg='<svg viewBox="0 0 40 40" aria-hidden="true">'+pinGlyph(p,20,20,11,1.8,12,sel,true)+'</svg>';
