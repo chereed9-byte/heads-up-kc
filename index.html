@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Heads Up KC</title>
+<meta name="claude:search" content="Heads Up KC is a mobile-style prototype app for Kansas City, MO and KS with switchable themes: light, dark, team and color themes. It has live police and crash heads-ups, highway traffic, a pin map of alerts, gas, deals, events and game-day spots, deals with map links, big events, local tips for newcomers, and a page for businesses to post deals. Every section has filters and search. Uses sample data.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<script src="js/theme.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <div class="logo">
+        <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor"><path d="M32 3C25 14 24 26 32 38C40 26 39 14 32 3Z"/><path id="lp" d="M27 33C20 22 8 22 6 32C5 40 14 45 22 40C16 38 14 32 18 30C22 29 26 34 28 42Z"/><use href="#lp" transform="translate(64 0) scale(-1 1)"/><rect x="19" y="41" width="26" height="5" rx="1"/><path d="M24 49C26 54 29 58 32 61C35 58 38 54 40 49C37 51 34 51 32 49C30 51 27 51 24 49Z"/></g></svg>
+        <h1 class="brand">Heads Up <span>KC</span></h1>
+      </div>
+      <p class="sub">Roads, deals, events, and where to be in KCMO and KCK.</p>
+    </div>
+    <div class="hr"><span class="badge">Sample data</span><button class="btn hbtn" id="themeBtn" onclick="openTheme()" aria-haspopup="dialog">Theme</button></div>
+  </header>
+  <main id="main"></main>
+</div>
+<nav aria-label="Sections"><div id="nav"></div></nav>
+<script src="js/data.js"></script>
+<script src="js/map.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
