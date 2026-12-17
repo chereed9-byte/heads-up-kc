@@ -1,6 +1,6 @@
 /* Map tab.
    1. If map tiles can load (the app running on its own page), show a real street map with Leaflet
-      and CARTO/OpenStreetMap tiles. Light and dark tiles follow the theme.
+      and OpenStreetMap tiles. Dark mode darkens the tiles with CSS.
    2. If they can't (some previews block outside images), show a simple drawn map of the metro instead.
    The pins and detail card are the same either way. */
 
